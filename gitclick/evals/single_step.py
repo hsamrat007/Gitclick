@@ -1,7 +1,7 @@
 """Score a checkpoint on GitHub examples: a click is right when it lands inside the target element's box;
 an answer is right when it contains the target's number.
 
-usage: gh_eval_v2.py MODEL EXAMPLES.jsonl OUT.json [--limit N]
+usage: single_step.py MODEL EXAMPLES.jsonl OUT.json [--limit N]
 """
 import argparse
 import json
@@ -14,8 +14,8 @@ from collections import defaultdict
 import torch
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from train import SYSTEM, build  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick.train import SYSTEM, build  # noqa: E402
 
 PT = re.compile(r"click\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)")
 

@@ -4,7 +4,7 @@
 real mouse and keyboard until it answers (spoken back with `say`) or reaches the page.
 
 Run it in Terminal (needs Terminal's Screen Recording, Accessibility and Microphone permissions):
-    python gh_voice.py
+    python voice_client.py
 Before: open github.com in Chrome (front window). The script sets github.com zoom to 67% and resizes that window so
 the page area is 853x533 points: the page then lays out as a 1280x800 page, the size the model was trained on.
 Undo the zoom later with cmd+0 on a GitHub tab.
@@ -658,7 +658,7 @@ def main():
         key("cmd+-"); time.sleep(0.3)
     release_modifiers(); time.sleep(0.4)
     vp = ch.fit()
-    print(f"{CHROME_ID} page area {vp[2]:.0f}x{vp[3]:.0f} pt at ({vp[0]:.0f},{vp[1]:.0f}), zoom 67%. Model: the step server (wemm_serve.py).")
+    print(f"{CHROME_ID} page area {vp[2]:.0f}x{vp[3]:.0f} pt at ({vp[0]:.0f},{vp[1]:.0f}), zoom 67%. Model: the step server (turn_server.py).")
     import sounddevice as sd
     print(f"mic: {sd.query_devices(kind='input')['name']}")
     lis = Listener()

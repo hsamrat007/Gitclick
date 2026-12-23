@@ -20,7 +20,7 @@ a JSON header, the header, then header["n"] raw bytes (0 if absent).
   {"t":"end","out":"done()"|"answer(..)"|null,"why":str}             the command is over
   {"t":"wait","ms":..}                                               (every tick that waited; for the client's log)
 
-usage: wemm_stream.py CKPT [--port 8132] [--hz 4]
+usage: stream_server.py CKPT [--port 8132] [--hz 4]
 """
 import argparse
 import collections
@@ -35,8 +35,8 @@ import time
 import wave
 import zipfile
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from agent_io import parse, prompt  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick.agent_io import parse, prompt  # noqa: E402
 
 SR = 16000
 VID = dict(fps=8.0, max_frames=24, total_pixels=24 * 100352)
@@ -70,7 +70,7 @@ def fast_inputs(proc, clip_bmps, hi_img, audio_pcm, text):
     """The model input for one tick, built once (train.build builds it twice: with and without the target) and from
     memory: clip = list of BMP frames, hi_img = PIL image, audio_pcm = int16 mono 16 kHz bytes or None."""
     import numpy as np
-    from train import SYSTEM
+    from gitclick.train import SYSTEM
     content = []
     if clip_bmps:
         zb = io.BytesIO()
@@ -349,9 +349,9 @@ if __name__ == "__main__":
     ap.add_argument("--drop-p", type=float, default=0.97, help="believe a wait() this sure after the speech ended (-1: never)")
     a = ap.parse_args()
     opts = dict(undo=a.undo, drop_p=a.drop_p if a.drop_p >= 0 else None)
-    from gh_agent import Model
+    from gitclick.github_agent import Model
     model = Model(a.ckpt)
-    tmp = "/dev/shm/wemm_stream" if os.path.isdir("/dev/shm") else os.path.join(os.environ.get("TMPDIR", "/tmp"), "wemm_stream")
+    tmp = "/dev/shm/gitclick_stream" if os.path.isdir("/dev/shm") else os.path.join(os.environ.get("TMPDIR", "/tmp"), "gitclick_stream")
     model.wait_tok = model.proc.tokenizer.encode("wait()", add_special_tokens=False)[0]
     try:  # warm up: the very first model call is ~1.5 s slower than the rest
         from PIL import Image

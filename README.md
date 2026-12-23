@@ -7,9 +7,38 @@ action at a time. The model weights and the model card are on Hugging Face: http
 This repository is the code around the model: the servers, the Mac client, the training script, the data recorders and the test tools.
 Everything here was written for github.com pages at 1280 x 800. The limits in the model card apply to all of it.
 
+## Layout
+
+```
+gitclick/                  the Python package
+  github_agent.py          model wrapper (Model.act), task makers, answer checkers, step-by-step test on live GitHub
+  agent_io.py              prompt format, action parser, how each action is performed in a Playwright page
+  page_capture.py          browser capture: screenshots, clips, element lists, cursor overlay
+  train.py                 fine-tuning script (full weights)
+  server/
+    stream_server.py       streaming engine and TCP server: about 4 model calls a second, guard rules
+    turn_server.py         older turn-based HTTP server: one action per request
+    speech_gate.py         "is this sound a request?" check used by turn_server.py
+  datagen/
+    record_tasks.py        scripted recorder for multi-step GitHub tasks (with deliberate mistakes and recoveries)
+    record_nth.py          recorder for "open the Nth item" tasks
+    streaming_rows.py      cuts recorded tasks into streaming training rows, including wait() moments
+    speech_synth.py        synthetic speech for the commands (Kokoro voices, laptop-microphone simulation)
+  evals/
+    streaming.py           the streaming test on live GitHub: typed or spoken commands fed in real time
+    single_step.py         single-step test: a click must land inside the target's box
+    ablation.py            checks that the model uses the video and the audio
+    screenspot.py          ScreenSpot pointing test
+mac/                       the Mac client (runs on your Mac, talks to the server)
+  stream_client.py         streaming client: sends frames and microphone audio, performs the actions
+  voice_client.py          window, input and safety code used by stream_client.py; also the turn-based voice client
+  live_client.py           turn-based client that drives its own logged-out Chrome
+```
+
 ## Setup
 
-Server side (Linux, one GPU; the streaming server used about 8 GB of GPU memory):
+Server side (Linux, one GPU; the streaming server used about 8 GB of GPU memory). Run everything from the top folder
+of this repository:
 
 ```bash
 pip install -r requirements.txt
@@ -28,11 +57,10 @@ The terminal that runs the client needs three macOS permissions: Screen Recordin
 
 ## Run
 
-1. Start the streaming server on the GPU machine. `CKPT` is the full path of the folder that holds the weights (the
-   `model` folder downloaded above). It listens on 127.0.0.1 only.
+1. Start the streaming server on the GPU machine. It listens on 127.0.0.1 only.
 
    ```bash
-   python wemm_stream.py /full/path/to/CKPT --port 8132 --hz 4
+   python -m gitclick.server.stream_server "$PWD/model" --port 8132 --hz 4
    ```
 
    Options: `--undo` lets the model go back by itself after a click (off by default); `--drop-p 0.97` is how sure
@@ -43,7 +71,7 @@ The terminal that runs the client needs three macOS permissions: Screen Recordin
    Leave `WEMM_SERVER` unset if the server runs on the same machine or you opened the tunnel yourself.
 
    ```bash
-   WEMM_SERVER=user@gpu-host python mac/gh_stream.py
+   WEMM_SERVER=user@gpu-host python mac/stream_client.py
    ```
 
    The client sets the page zoom to 67% and resizes the window so the page lays out at 1280 x 800 (undo the zoom
@@ -51,42 +79,36 @@ The terminal that runs the client needs three macOS permissions: Screen Recordin
    Each command is logged under `mac/runs/` (audio, events, one screenshot per action): these logs hold your voice
    and your screen, so treat them as private.
 
-The older turn-based pair is `wemm_serve.py` (HTTP, port 8131, one action per request) with `mac/gh_voice.py`
-(listens, then acts until the model answers or says done) or `mac/gh_live.py` (drives a separate logged-out Chrome
-through the DevTools protocol; a goal can be typed or spoken).
+One step from Python, without the server:
 
-## Files
+```python
+import os
+from gitclick.github_agent import Model
+from gitclick.agent_io import prompt
 
-| File | What it does |
-| --- | --- |
-| `wemm_stream.py` | Streaming engine and TCP server: rolling video, audio and history per client, about 4 model calls a second, guard rules. The wire protocol is in its docstring. |
-| `wemm_serve.py` | Turn-based HTTP server: one action per request, plus `/hear` (is this sound a request?). |
-| `speech_gate.py` | The `/hear` check used by `wemm_serve.py` (a small Whisper model for the transcript, then a small text model that answers yes or no). |
-| `gh_agent.py` | Model wrapper (`Model.act`), task makers, answer checkers and the step-by-step test on live GitHub. |
-| `agent_io.py` | Prompt format, action parser, and how each action is performed in a Playwright page. |
-| `train.py` | Fine-tuning script (full weights). `--init` takes a model folder or a Hub id. |
-| `build_stageG.py` | Cuts recorded tasks into streaming training rows, including `wait()` moments. Set `WEMM_ROOT` to the folder that holds `data/`. |
-| `gh_rich.py` | Browser recorder: screenshots, clips, element lists, cursor overlay. |
-| `gh_traj_f.py` | Scripted recorder for multi-step GitHub tasks (with deliberate mistakes and recoveries). |
-| `gh_traj_g.py` | Recorder for "open the Nth item" tasks. |
-| `tts_traj_f.py` | Synthetic speech for the commands (Kokoro voices, casual wordings, laptop-microphone simulation). |
-| `gh_stream_eval.py` | The streaming test on live GitHub: typed or spoken commands fed in real time. |
-| `gh_eval_v2.py` | Single-step test on GitHub rows: a click must land inside the target's box, an answer must contain the target's number. |
-| `ablate.py` | Checks that the model uses the video and the audio (scores with each one removed or swapped). |
-| `screenspot_eval.py` | ScreenSpot pointing test. Set `SCREENSPOT_DIR` to the folder with the parquet files. |
-| `mac/gh_stream.py` | Streaming Mac client: sends frames and microphone audio, performs the actions. |
-| `mac/gh_voice.py` | Window, input and safety code used by `gh_stream.py`; also the turn-based voice client. |
-| `mac/gh_live.py` | Turn-based client that drives its own logged-out Chrome. |
+m = Model(os.path.abspath("model"))
+media = [{"type": "image", "path": "page.jpg"}]                      # a 1280 x 800 screenshot
+print(m.act(media, prompt("Open the pull requests tab.", [])))      # typed command
+print(m.act(media, "Previous actions: none", audio="command.wav"))  # spoken command, 16 kHz
+```
 
-Settings read from the environment: `WEMM_SERVER`, `WEMM_SSH_KEY` (Mac client), `WEMM_ROOT` (data builder),
-`WEMM_TTS_PYTHON` (the Python that has Kokoro installed, if it is not the current one), `SCREENSPOT_DIR`, `TMPDIR`.
+The older turn-based pair is `python -m gitclick.server.turn_server MODEL` (HTTP, port 8131, one action per request)
+with `mac/voice_client.py` (listens, then acts until the model answers or says done) or `mac/live_client.py`
+(drives a separate logged-out Chrome through the DevTools protocol; a goal can be typed or spoken).
+
+Every file under `gitclick/` with a command line also runs as a module, for example
+`python -m gitclick.evals.streaming --help` or `python -m gitclick.train --help`.
+
+Settings read from the environment: `WEMM_SERVER`, `WEMM_SSH_KEY` (Mac client), `WEMM_ROOT` (the folder that holds
+`data/`, for `streaming_rows.py`), `WEMM_TTS_PYTHON` (the Python that has Kokoro installed, if it is not the current
+one), `SCREENSPOT_DIR` (the folder with the ScreenSpot parquet files), `TMPDIR`.
 
 No training data, recordings or repository lists are included. The recorders take repository names
 (`owner/name`) on the command line.
 
 ## Guard rules
 
-In the engine (`wemm_stream.py`):
+In the engine (`gitclick/server/stream_server.py`):
 
 - an action is held until the microphone has been quiet for 0.3 s;
 - after the speech ends, if the model is at least 97% sure of `wait()`, or its first forced action is an untargeted

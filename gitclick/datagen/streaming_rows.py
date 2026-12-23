@@ -10,7 +10,7 @@ From each spoken step 0 (no clip yet, the user is talking):
   - action tick: the audio cut 0.15-0.5 s after the speech ends -> the action
 Retention: part of stage F's other rows (single-step grounding, pages, general) unchanged.
 
-usage: build_stageG.py [--procs 16]
+usage: streaming_rows.py [--procs 16]
 """
 import argparse
 import io

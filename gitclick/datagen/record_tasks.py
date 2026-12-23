@@ -1,7 +1,7 @@
 """Stage D/E data: goal-only multi-step trajectories on live github.com from a scripted, state-based expert.
 
 Each step the expert looks at the live page (URL + visible DOM elements) and picks the next action; the row is
-[clip of the previous action, screenshot] + prompt(goal, history) -> action, the same format gh_agent.py tests.
+[clip of the previous action, screenshot] + prompt(goal, history) -> action, the same format github_agent.py tests.
 In about a third of episodes one injected mistake (a wrong click or scroll) is executed and kept in the history
 but not trained on; the expert then recovers from wherever it landed (back(), Escape, or carrying on), so the model
 sees recovery and learns not to repeat itself. Answers are only given once the number/tag is on screen.
@@ -14,7 +14,7 @@ Stage F adds: a done() row when a navigation goal is reached (the model never le
 reached the page, went back and re-opened it), the dark theme in half the episodes (prefers-color-scheme), five
 "open the X page" kinds that contrast with the "tell me X" kinds, and more casual goal wordings.
 
-usage: gh_traj_f.py OUT_DIR REPO [REPO ...] [--seed 0] [--mistake 0.45] [--others repos.train]
+usage: record_tasks.py OUT_DIR REPO [REPO ...] [--seed 0] [--mistake 0.45] [--others repos.train]
 """
 import argparse
 import fcntl
@@ -28,11 +28,11 @@ import urllib.parse
 
 from playwright.sync_api import sync_playwright
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gh_rich  # noqa: E402
-from agent_io import FIRST_ITEM_JS, execute, prompt  # noqa: E402
-from gh_agent import gt_closed, gt_closedpr, gt_file, gt_prword, gt_release, gt_word  # noqa: E402
-from gh_rich import COUNTER_JS, ELEMENTS_JS, H, W, Rec, grid_pt, img, nap, video  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick import page_capture  # noqa: E402
+from gitclick.agent_io import FIRST_ITEM_JS, execute, prompt  # noqa: E402
+from gitclick.github_agent import gt_closed, gt_closedpr, gt_file, gt_prword, gt_release, gt_word  # noqa: E402
+from gitclick.page_capture import COUNTER_JS, ELEMENTS_JS, H, W, Rec, grid_pt, img, nap, video  # noqa: E402
 
 GOALS = {
     "release": ["What is the latest release of {r}?", "Find the newest release version of {r}.",
@@ -657,7 +657,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-first-run", "--disable-gpu"])
         ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, locale="en-US")
-        page = ctx.new_page(); page.set_default_timeout(20000); gh_rich.PAGE = page; PAGE_REF["page"] = page
+        page = ctx.new_page(); page.set_default_timeout(20000); page_capture.PAGE = page; PAGE_REF["page"] = page
         scout = ctx.new_page(); scout.set_default_timeout(20000)
         r = Rec(page, a.out, 0)
         ep = os.path.join(a.out, "episodes.jsonl")

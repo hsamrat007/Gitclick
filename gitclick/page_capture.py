@@ -16,7 +16,7 @@ Kinds
   memory         three pages visited; "go back to the first issue I opened"    (video, click)
   point          a pointer hovers an item while the user says "click that one" (video + speech timing)
 
-usage: gh_rich.py OUT_DIR REPO [REPO ...] [--pause 1.5] [--seed 0]
+usage: page_capture.py OUT_DIR REPO [REPO ...] [--pause 1.5] [--seed 0]
 """
 import argparse
 import base64
@@ -33,7 +33,11 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 W, H = 1280, 800
-from elements_js import ELEMENTS_JS  # noqa: E402
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # the repository root, so this file also runs as a script
+from gitclick.elements_js import ELEMENTS_JS  # noqa: E402
 
 CURSOR_JS = r"""
 () => {

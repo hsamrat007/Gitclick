@@ -17,7 +17,7 @@ Stage F options: --need-done (navigation goals no longer end when the page is re
 on the right page; "reached" is logged as well, so the old metric is still available), --dark (prefers-color-scheme
 dark), --voice-set eval|eval_in and --mic for spoken goals, and the "open" task set (open the X page of R).
 
-usage: gh_agent.py MODEL OUT_DIR REPO [REPO ...] [--tasks a,b] [--max-steps 15]
+usage: github_agent.py MODEL OUT_DIR REPO [REPO ...] [--tasks a,b] [--max-steps 15]
 """
 import argparse
 import json
@@ -31,11 +31,11 @@ import torch
 from playwright.sync_api import sync_playwright
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gh_rich  # noqa: E402
-from gh_rich import COUNTER_JS, H, W, Rec, img, nap, video  # noqa: E402
-from train import build  # noqa: E402
-from agent_io import FIRST_ITEM_JS, execute, parse, prompt  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the repository root, so this file also runs as a script
+from gitclick import page_capture  # noqa: E402
+from gitclick.page_capture import COUNTER_JS, H, W, Rec, img, nap, video  # noqa: E402
+from gitclick.train import build  # noqa: E402
+from gitclick.agent_io import FIRST_ITEM_JS, execute, parse, prompt  # noqa: E402
 
 class Model:
     def __init__(self, path):
@@ -210,7 +210,7 @@ def make_tasks(pg, repo, rng, kinds):
             elif k in OPENK:
                 tasks.append(dict(kind=k, start=f"https://github.com/{repo}", goal=OPEN_GOALS[k].format(r=repo), gt=repo))
             elif k in NTHK:  # one task from the list page ("open the third commit"), one from the repo home
-                import gh_traj_g as G
+                from gitclick.datagen import record_nth as G
                 items = G.list_items(pg, repo, k)
                 noun = G.NTH[k][2][0]
                 for where in ("list", "home"):
@@ -328,7 +328,7 @@ def say(tasks, wav_dir, seed, voice_set="eval", mic=False):
         t["audio"] = os.path.join(wav_dir, hashlib.md5(f"{seed}|{t['goal']}".encode()).hexdigest()[:16] + ".wav")
     job = os.path.join(wav_dir, f"job-{os.getpid()}.json")
     json.dump([[t["goal"], t["audio"]] for t in tasks], open(job, "w"))
-    subprocess.run([os.environ.get("WEMM_TTS_PYTHON", sys.executable), os.path.join(os.path.dirname(os.path.abspath(__file__)), "tts_traj_f.py"), "--say", job, "--seed", str(seed),
+    subprocess.run([os.environ.get("WEMM_TTS_PYTHON", sys.executable), os.path.join(os.path.dirname(os.path.abspath(__file__)), "datagen", "speech_synth.py"), "--say", job, "--seed", str(seed),
                     "--voice-set", voice_set] + (["--mic"] if mic else []), check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -351,7 +351,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-first-run", "--disable-gpu"])
         ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, locale="en-US")
-        page = ctx.new_page(); page.set_default_timeout(20000); gh_rich.PAGE = page
+        page = ctx.new_page(); page.set_default_timeout(20000); page_capture.PAGE = page
         scout = ctx.new_page(); scout.set_default_timeout(20000)
         r = Rec(page, a.out, 0)
         for repo in a.repos:

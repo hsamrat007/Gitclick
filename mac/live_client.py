@@ -5,13 +5,13 @@ A separate Chrome (own profile, logged out, page fixed at 1280x800 like training
 protocol, exactly as the closed-loop eval drives it: each step the model gets [clip of its previous action at 8 fps,
 current screenshot] + goal (text, or your recorded voice) + its earlier actions, and returns one action:
 click(x, y) / type("..") / key("enter") / scroll(x, y, "down", n) / back() / answer("..") on a 0-1000 grid.
-The model runs on a GPU server (wemm_serve.py); this script reaches it through an ssh tunnel.
+The model runs on a GPU server (turn_server.py); this script reaches it through an ssh tunnel.
 
 usage:
-  gh_live.py                              interactive: type a goal, or press Enter to speak one
-  gh_live.py --goal "Go to the pallets/flask repository."
-  gh_live.py --speak 6                    record 6 s from the mic as the goal
-  gh_live.py --start https://github.com/psf --goal "How many open pull requests does psf/requests have?"
+  live_client.py                              interactive: type a goal, or press Enter to speak one
+  live_client.py --goal "Go to the pallets/flask repository."
+  live_client.py --speak 6                    record 6 s from the mic as the goal
+  live_client.py --start https://github.com/psf --goal "How many open pull requests does psf/requests have?"
 """
 import argparse
 import asyncio

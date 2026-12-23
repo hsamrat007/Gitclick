@@ -1,6 +1,6 @@
 """ScreenSpot click accuracy for a WeMM-Video checkpoint: hit = predicted point inside the target box.
 
-usage: screenspot_eval.py MODEL_DIR OUT.json [--limit N]
+usage: screenspot.py MODEL_DIR OUT.json [--limit N]
 """
 import argparse
 import glob
@@ -16,7 +16,7 @@ import sys
 
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor
 

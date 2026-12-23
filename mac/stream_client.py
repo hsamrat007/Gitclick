@@ -4,7 +4,7 @@ GPU server all the time; about 4 times a second the model either acts or waits (
 is still loading), so it starts the moment you finish and takes the next step the moment the page is ready.
 Speaking again while it works replaces the command.
 
-Uses the window, input and safety code of gh_voice.py (same folder). Run:  python gh_stream.py
+Uses the window, input and safety code of voice_client.py (same folder). Run:  python stream_client.py
 Logs: runs/<time>-s/ (goal.wav, events.jsonl, a screenshot per action).
 """
 import argparse
@@ -23,7 +23,7 @@ import wave
 import numpy as np
 from PIL import Image
 
-import gh_voice as V
+import voice_client as V
 
 PORT = 8132
 TUNNEL = [a.replace(f"{V.SERVE_PORT}:127.0.0.1:{V.SERVE_PORT}", f"{PORT}:127.0.0.1:{PORT}") for a in V.TUNNEL]
@@ -31,7 +31,7 @@ SR, BLK = 16000, 1600  # 100 ms mic blocks
 
 
 class Link:
-    """The TCP connection: length-prefixed JSON header + raw bytes (see wemm_stream.py)."""
+    """The TCP connection: length-prefixed JSON header + raw bytes (see stream_server.py)."""
 
     def __init__(self):
         self.lock, self.s = threading.Lock(), None
@@ -202,7 +202,7 @@ def main():
         V.key("cmd+-"); time.sleep(0.3)
     V.release_modifiers(); time.sleep(0.4)
     vp = ch.fit()
-    print(f"{V.CHROME_ID} page area {vp[2]:.0f}x{vp[3]:.0f} pt at ({vp[0]:.0f},{vp[1]:.0f}). Streaming to the model server (wemm_stream.py).")
+    print(f"{V.CHROME_ID} page area {vp[2]:.0f}x{vp[3]:.0f} pt at ({vp[0]:.0f},{vp[1]:.0f}). Streaming to the model server (stream_server.py).")
 
     st = {"out": None, "wav": None, "t_cmd": 0.0, "t_voice": 0.0, "n": 0, "waits": 0, "live": False, "first": None, "id": 0}
     lock = threading.Lock()

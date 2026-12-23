@@ -9,8 +9,8 @@ room and a MacBook mic, saying things their own way. Stage F:
     quiet), room reverb, band limit, background noise at 10-35 dB SNR.
 Eval voices stay disjoint from training: af_sarah, am_adam, bf_alice, bm_lewis (as in stage E) + hm_psi (Indian).
 
-rows mode:  tts_traj_f.py IN.jsonl OUT.jsonl WAV_DIR [--fraction 0.6] [--seed 0]
-say mode:   tts_traj_f.py --say JOB.json [--seed 0] [--voice-set eval|eval_in] [--mic]
+rows mode:  speech_synth.py IN.jsonl OUT.jsonl WAV_DIR [--fraction 0.6] [--seed 0]
+say mode:   speech_synth.py --say JOB.json [--seed 0] [--voice-set eval|eval_in] [--mic]
 """
 import argparse
 import hashlib

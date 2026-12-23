@@ -1,8 +1,8 @@
-"""Shared by the stage-D data generator (gh_traj.py) and the closed-loop eval (gh_agent.py), so the training rows
+"""Shared by the stage-D data generator (gh_traj.py) and the closed-loop eval (github_agent.py), so the training rows
 and the test see exactly the same prompt, action vocabulary and browser execution."""
 import re
 
-from gh_rich import H, W, nap
+from gitclick.page_capture import H, W, nap
 
 ACT = re.compile(r'^\s*(click|type|key|scroll|answer|back|done|wait)\((.*)\)\s*$', re.S)
 MAX_HIST = 8

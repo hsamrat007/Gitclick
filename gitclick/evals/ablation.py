@@ -8,7 +8,7 @@ Variants per example:
 Groups: need=video (answer only in the clip), spoken (request only in the audio), point (needs both), other.
 A modality is "used" when removing it drops accuracy sharply on the group that needs it.
 
-usage: ablate.py MODEL EVAL.jsonl OUT.json [--limit N] [--variants full,no_video,no_audio,shuffled]
+usage: ablation.py MODEL EVAL.jsonl OUT.json [--limit N] [--variants full,no_video,no_audio,shuffled]
 """
 import argparse
 import copy
@@ -23,8 +23,8 @@ from collections import defaultdict
 import torch
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from train import build  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick.train import build  # noqa: E402
 
 CLICK = re.compile(r"click\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)")
 

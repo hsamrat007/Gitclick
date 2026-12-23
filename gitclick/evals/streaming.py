@@ -1,13 +1,13 @@
-"""Streaming test of the GitHub agent on live GitHub: the same Session engine as the Mac server (wemm_stream.py),
+"""Streaming test of the GitHub agent on live GitHub: the same Session engine as the Mac server (stream_server.py),
 fed in real time. Frames come from Chrome's screencast as they happen; a spoken goal's audio arrives at real speed
 (the model sees a growing recording, like a live mic); the model is asked every 1/hz seconds and its actions are
 performed at once, with no fixed wait after them.
 
-Per episode: ok (same checker as gh_agent.py; navigation goals need done() on the right page), actions, waits,
+Per episode: ok (same checker as github_agent.py; navigation goals need done() on the right page), actions, waits,
 seconds from the start (typed) or from the end of the speech (spoken) to the first action and to the end, and
 "early": an action issued before the speech had ended.
 
-usage: gh_stream_eval.py MODEL OUT owner/repo ... [--tasks ...] [--spoken] [--voice-set eval] [--mic] [--hz 4]
+usage: streaming.py MODEL OUT owner/repo ... [--tasks ...] [--spoken] [--voice-set eval] [--mic] [--hz 4]
 """
 import argparse
 import base64
@@ -21,12 +21,12 @@ import numpy as np
 import soundfile as sf
 from playwright.sync_api import sync_playwright
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gh_rich  # noqa: E402
-from agent_io import key_name  # noqa: E402
-from gh_agent import ANSWER_KINDS, NTHK, OPENK, UNSEEN, UNSEEN2, Model, check, make_tasks, say  # noqa: E402
-from gh_rich import H, W, Rec, nap  # noqa: E402
-from wemm_stream import SR, Session, speech_end  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick import page_capture  # noqa: E402
+from gitclick.agent_io import key_name  # noqa: E402
+from gitclick.github_agent import ANSWER_KINDS, NTHK, OPENK, UNSEEN, UNSEEN2, Model, check, make_tasks, say  # noqa: E402
+from gitclick.page_capture import H, W, Rec, nap  # noqa: E402
+from gitclick.server.stream_server import SR, Session, speech_end  # noqa: E402
 
 
 def perform(r, name, arg):
@@ -148,7 +148,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-first-run", "--disable-gpu"])
         ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, locale="en-US")
-        page = ctx.new_page(); page.set_default_timeout(20000); gh_rich.PAGE = page
+        page = ctx.new_page(); page.set_default_timeout(20000); page_capture.PAGE = page
         scout = ctx.new_page(); scout.set_default_timeout(20000)
         r = Rec(page, a.out, 0)
         for repo in a.repos:

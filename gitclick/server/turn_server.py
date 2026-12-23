@@ -5,10 +5,10 @@ POST /act  JSON {"shot": b64 jpg, "clip": b64 zip of jpg frames or null, "audio"
         -> {"out": "click(512, 300)", "s": seconds}
 POST /hear JSON {"audio": b64 16 kHz wav} -> {"text": Whisper transcript, "p": P(it is a request to the assistant)}
         (the Mac's always-on mic asks this before acting, so background talk and TV are ignored)
-The media go into the model exactly as in gh_agent.py: [video(prev clip, 24 frames)] + [img(screenshot)].
+The media go into the model exactly as in github_agent.py: [video(prev clip, 24 frames)] + [img(screenshot)].
 Listens on 127.0.0.1 only; the client reaches it through an ssh -L tunnel.
 
-usage: wemm_serve.py CKPT [--port 8131]
+usage: turn_server.py CKPT [--port 8131]
 """
 import argparse
 import base64
@@ -19,11 +19,11 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gh_agent import Model  # noqa: E402
-from gh_rich import img, video  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick.github_agent import Model  # noqa: E402
+from gitclick.page_capture import img, video  # noqa: E402
 
-TMP = os.path.join(os.environ.get("TMPDIR", "/tmp"), "wemm_serve")
+TMP = os.path.join(os.environ.get("TMPDIR", "/tmp"), "gitclick_turn")
 os.makedirs(TMP, exist_ok=True)
 MODEL = None
 GATE = None
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     ap.add_argument("ckpt"); ap.add_argument("--port", type=int, default=8131)
     a = ap.parse_args()
     MODEL = Model(a.ckpt)
-    from speech_gate import Gate
+    from gitclick.server.speech_gate import Gate
     GATE = Gate()
     import numpy as np
     GATE.hear(np.zeros(16000, np.float32))  # warm up

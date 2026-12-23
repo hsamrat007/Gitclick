@@ -1,18 +1,22 @@
 """Stage G extra data: "open the Nth one" tasks (the Nth commit / issue / pull request / release in a list).
 
 Stage F never asked the model to count down a list, so it clicks the first item. Same recorder and expert as
-gh_traj_f.py (imported and extended): the scout reads the list in DOM order, the task names an ordinal, the expert
+record_tasks.py (imported and extended): the scout reads the list in DOM order, the task names an ordinal, the expert
 goes to the list (if the task does not start there), clicks that item (scrolling if it is below the fold) and says
 done() on its page. Half the tasks start on the list page itself with a goal that does not name the repo ("open the
 third commit"), like a user who is already looking at the list.
 
-usage: gh_traj_g.py OUT_DIR owner/repo ... [--seed N] [--per-kind 3]
+usage: record_nth.py OUT_DIR owner/repo ... [--seed N] [--per-kind 3]
 """
 import re
 import sys
 
-import gh_traj_f as F
-from gh_traj_f import BACK, H, click, nap, scroll
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))  # the repository root, so this file also runs as a script
+from gitclick.datagen import record_tasks as F
+from gitclick.datagen.record_tasks import BACK, H, click, nap, scroll
 
 ORD = {1: ["first", "1st"], 2: ["second", "2nd"], 3: ["third", "3rd"], 4: ["fourth", "4th"], 5: ["fifth", "5th"],
        6: ["sixth", "6th"], 7: ["seventh", "7th"], 8: ["eighth", "8th"]}
