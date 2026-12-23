@@ -1,0 +1,15 @@
+# private recordings of your voice and screen: never commit
+runs/
+mac/runs/
+*.wav
+
+# weights, data and outputs
+model/
+data/
+ckpt/
+*.log
+
+__pycache__/
+*.pyc
+.env*
+.DS_Store

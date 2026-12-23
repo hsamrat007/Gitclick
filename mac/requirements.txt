@@ -1,0 +1,9 @@
+# Mac client (macOS, Python 3.11 or newer)
+pyobjc-framework-Cocoa
+pyobjc-framework-Quartz
+pyobjc-framework-ApplicationServices
+numpy
+pillow
+sounddevice
+# gh_live.py only
+aiohttp

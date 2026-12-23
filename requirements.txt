@@ -1,0 +1,18 @@
+# Server, training and tests (Linux, one GPU). Versions are the ones this code was run with.
+torch==2.16.0
+torchvision
+transformers==5.2.0
+accelerate==1.16.0
+safetensors
+numpy
+pillow
+librosa
+soundfile
+scipy
+# recorders and live tests (then run: playwright install chrome)
+playwright
+# screenspot_eval.py only
+pyarrow
+# tts_traj_f.py only (synthetic speech). Install it in its own environment if it conflicts with the versions
+# above, and point WEMM_TTS_PYTHON at that environment's python (see README.md):
+# kokoro
